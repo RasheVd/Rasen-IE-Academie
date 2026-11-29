@@ -69,32 +69,38 @@ export function SessionTimeline() {
   );
 }
 
-/** Adegan 3D, dimuat terpisah. Gambar diam bila 3D dimatikan admin, perangkat hemat data, atau WebGL tidak ada. */
-function Stage({ enabled, accent }: { enabled: boolean; accent: string }) {
-  const stage = useRef<HTMLDivElement>(null);
+/** Kota tinta bergerak di belakang hero. Dimuat terpisah; gambar diam bila dimatikan admin atau perangkat hemat data. */
+function CityBackdrop({ enabled, accent }: { enabled: boolean; accent: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [mode, setMode] = useState<'loading' | '3d' | 'still'>(enabled ? 'loading' : 'still');
   useEffect(() => {
-    if (!enabled) { setMode('still'); return; }
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-    if (nav.connection?.saveData || (nav.deviceMemory && nav.deviceMemory <= 2)) { setMode('still'); return; }
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    const reduced = !enabled || !!nav.connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let stop: (() => void) | null = null, dead = false;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    import('../../landing/scene').then(({ mountScene }) => {
-      if (dead || !canvas.current || !stage.current) return;
-      stop = mountScene(canvas.current, stage.current, { reduced, accent });
-      setMode(stop ? '3d' : 'still');
-    }).catch(() => setMode('still'));
+    import('../../landing/city').then(({ mountCity }) => { if (!dead && canvas.current) stop = mountCity(canvas.current, { reduced, accent }); }).catch(() => {});
     return () => { dead = true; stop?.(); };
   }, [enabled, accent]);
+  return <canvas ref={canvas} className="lp-city" aria-hidden="true" />;
+}
+
+/** Sobekan kertas: tepi bergerigi acak tetapi tetap (seed), dipakai sebagai clip-path. */
+function tornPolygon(seed: number, top = true, bottom = true) {
+  let s = seed; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const pts: string[] = [];
+  for (let x = 0; x <= 100; x += 2.5) pts.push(`${x}% ${top ? (r() * 14).toFixed(1) : 0}%`);
+  for (let x = 100; x >= 0; x -= 2.5) pts.push(`${x}% ${bottom ? (100 - r() * 14).toFixed(1) : 100}%`);
+  return `polygon(${pts.join(',')})`;
+}
+const TEAR_A = tornPolygon(7), TEAR_B = tornPolygon(19);
+
+/** Plat target bergaya misi: sasaran tiap sesi. */
+function Objective() {
   return (
-    <div className="lp-stage" ref={stage}>
-      {mode !== 'still' && (
-        <canvas ref={canvas} className="lp-canvas" tabIndex={0}
-          aria-label="Buku catatan 3D terbuka berisi catatan dan grafik nilai yang naik. Seret atau pakai tombol panah untuk memutar, tekan Enter untuk membalik halaman." />
-      )}
-      {mode === 'still' && <img className="lp-canvas" src="/landing/book.webp" alt="Buku catatan terbuka berisi catatan dan grafik nilai yang naik" width={1190} height={1096} />}
-      {mode === '3d' && <span className="lp-hint" aria-hidden="true">Seret untuk memutar · klik untuk membalik halaman</span>}
+    <div className="lp-obj" aria-label="Target tiap sesi">
+      <span className="lp-obj-k">Target tiap sesi</span>
+      <span className="lp-obj-n">+20</span>
+      <span className="lp-obj-u">poin</span>
+      <span className="lp-obj-bar" aria-hidden="true" />
+      <span className="lp-obj-t">Naikkan nilai posttest dari pretest-mu</span>
     </div>
   );
 }
@@ -124,6 +130,10 @@ export function Landing() {
       </header>
 
       <section className="lp-hero">
+        <CityBackdrop enabled={c.intro_3d} accent={accent} />
+        <div className="lp-shade" aria-hidden="true" />
+        <div className="lp-slash" aria-hidden="true" style={{ clipPath: TEAR_A }} />
+        <div className="lp-slash two" aria-hidden="true" style={{ clipPath: TEAR_B }} />
         <div className="lp-copy">
           <p className="lp-tags"><span>60 menit</span><span>maks 5 orang</span><span>pretest + posttest</span></p>
           <h1 className="lp-h1"><span className="a">{c.hero_title}</span> <span className="b">{c.hero_accent}</span></h1>
@@ -134,7 +144,7 @@ export function Landing() {
           </div>
           <a className="lp-skip" href="#isi">Lewati intro <Icon name="arrowDown" size={14} /></a>
         </div>
-        <Stage enabled={c.intro_3d} accent={accent} />
+        <Objective />
       </section>
 
       <main id="isi">
