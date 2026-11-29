@@ -129,8 +129,31 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
   );
 }
 
-export function Loading({ label = 'Memuat…' }: { label?: string }) {
-  return <div className="loading"><div className="row"><div className="spinner" /><span>{label}</span></div></div>;
+/** Layar muat bermerek. Tampil setelah 150 ms supaya muat cepat tidak berkedip. */
+export function Loading({ label = 'Memuat ruang belajar…' }: { label?: string }) {
+  return (
+    <div className="boot" role="status" aria-live="polite">
+      <b className="boot-mark">IE<span>.</span>Academie</b>
+      <p>{label}</p>
+      <i aria-hidden="true" />
+    </div>
+  );
+}
+
+/** Pembuka dasbor: tanggal, sapaan besar, motif arsir dan pita miring. */
+export function DashHero({ name, sub, action }: { name: string; sub?: ReactNode; action?: ReactNode }) {
+  const date = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
+  return (
+    <section className="dhero">
+      <div className="dhero-text">
+        <small>{date}</small>
+        <h1>Halo, {name}<span>!</span></h1>
+        {sub && <p>{sub}</p>}
+        {action && <div className="row wrap">{action}</div>}
+      </div>
+      <div className="dhero-print" aria-hidden="true"><i /><i /><i /></div>
+    </section>
+  );
 }
 
 /** Jalankan aksi async: tombol nonaktif selama proses, galat tampil sebagai toast. */

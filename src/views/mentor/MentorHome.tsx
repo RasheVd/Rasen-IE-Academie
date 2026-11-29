@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Shell } from '../../components/Shell';
 import { GoogleBanner } from '../../components/google';
-import { Banner, SessionItem, Stat, useAction } from '../../components/bits';
+import { Banner, SessionItem, Stat, useAction, DashHero } from '../../components/bits';
 import { Empty } from '../../components/ui';
 import { markReady, useData, useMe } from '../../store';
 import { useNow, useTitle } from '../../hooks';
@@ -26,7 +26,7 @@ export default function MentorHome() {
   const month = earnings(data, me.id).find((e) => e.month === today.slice(0, 7));
   return (
     <Shell title="Beranda">
-      <div className="page-head"><div><h1 className="h-page">Halo, {me.full_name.split(' ')[0]}</h1><p className="lead">{longDate(today)}</p></div></div>
+      <DashHero name={me.full_name.split(' ')[0]} sub="Ruang mentor. Jam mengajar, sesi, dan laporanmu ada di sini." action={<><Link className="btn primary" to="/jadwal">Buka kalender</Link><Link className="btn" to="/ketersediaan">Atur jam</Link></>} />
       <GoogleBanner />
       {approved.length === 0 && (
         <Banner tone="warn" icon="layers" title="Pilih mata kuliah yang kamu ajar" action={<Link className="btn primary sm" to="/ketersediaan">Atur sekarang</Link>}>

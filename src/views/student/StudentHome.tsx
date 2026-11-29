@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Shell } from '../../components/Shell';
 import { Icon } from '../../components/Icon';
-import { AdminContact, Banner, ExtLink, SessionItem } from '../../components/bits';
+import { AdminContact, Banner, DashHero } from '../../components/bits';
 import { Empty } from '../../components/ui';
 import { useData, useMe } from '../../store';
 import { PlaceInfo } from '../../components/place';
@@ -27,26 +27,8 @@ export default function StudentHome() {
 
   return (
     <Shell title="Dasbor">
-      <div className="page-head">
-        <div>
-          <h1 className="h-page">Halo, {me.full_name.split(' ')[0]}</h1>
-          <p className="lead">{longDate(toLocal(now).date)}</p>
-        </div>
-        {enrolled.length > 0 && <Link className="btn primary lg" to="/booking"><Icon name="plus" />Booking sesi</Link>}
-      </div>
-
-      {holds.map((h) => {
-        const sess = data.sessions.find((x) => x.id === h.session_id)!;
-        const c = data.courses.find((x) => x.id === sess.course_id);
-        return h.proof_path ? (
-          <Banner key={h.session_id} tone="info" icon="clock" title={`Bukti bayar ${sess.code} sedang dicek admin`}>Sesi masuk Google Calendar setelah dikonfirmasi.</Banner>
-        ) : (
-          <Banner key={h.session_id} tone="warn" icon="card" title={`Selesaikan pembayaran ${sess.code} (${c?.code})`}
-            action={<Link className="btn primary sm" to={`/sesi/${sess.id}`}>Upload bukti</Link>}>
-            Slot ditahan sampai {h.hold_expires_at ? `${timeOf(h.hold_expires_at)} WIB (${until(h.hold_expires_at, now)})` : 'batas waktu'}. Lewat dari itu slot dilepas otomatis.
-          </Banner>
-        );
-      })}
+      <DashHero name={me.full_name.split(' ')[0]} sub="Ruang belajarmu: sesi, kelas, dan nilai per topik."
+        action={enrolled.length > 0 ? <Link className="btn primary" to="/booking"><Icon name="plus" />Booking sesi</Link> : undefined} />
       {credits.length > 0 && (
         <Banner tone="ok" icon="star" title={`Kamu punya ${credits.length} kredit sesi`} action={<Link className="btn sm" to="/booking">Pakai sekarang</Link>}>
           Kredit terpakai otomatis saat kamu booking sesi berikutnya, tanpa perlu bayar lagi.
@@ -62,32 +44,41 @@ export default function StudentHome() {
       ) : (
         <>
           <div className="grid g-main">
-            <div className="card">
-              <div className="card-head"><div className="h-card">Sesi berikutnya</div><Link to="/sesi" className="small">Semua sesi</Link></div>
+            <div className="sess-card">
+              <small className="sess-k">Sesi berikutnya</small>
               {next ? (() => {
                 const topic = data.topics.find((t) => t.id === next.topic_id);
                 const mentor = data.profiles.find((p) => p.id === next.mentor_id);
                 const pre = next.pretest_url || topic?.pretest_url;
                 return (
-                  <div className="stack sm">
-                    <div className="h-section">{data.courses.find((c) => c.id === next.course_id)?.title}{topic ? ` · ${topic.title}` : ''}</div>
-                    <div className="muted">{longDate(toLocal(next.starts_at).date)}, {timeOf(next.starts_at)}–{timeOf(next.ends_at)} WIB · {MODE_LABEL[next.mode]} · {mentor?.full_name}</div>
+                  <>
+                    <h2>{data.courses.find((c) => c.id === next.course_id)?.title}</h2>
+                    <p>{topic ? `${topic.title} · ` : ''}{longDate(toLocal(next.starts_at).date)}, {timeOf(next.starts_at)}–{timeOf(next.ends_at)} WIB · {MODE_LABEL[next.mode]} · {mentor?.full_name}</p>
                     <div className="row wrap">
                       <span className="pill brand"><Icon name="clock" size={12} />{Date.parse(next.starts_at) <= now ? 'Sedang berlangsung' : until(next.starts_at, now)}</span>
                       <PlaceInfo s={next} compact />
-                      {pre && <ExtLink href={pre}>Pretest</ExtLink>}
-                      <Link to={`/sesi/${next.id}`} className="small">Detail</Link>
+                      {pre && <a className="btn sm ghost-light" href={pre} target="_blank" rel="noreferrer">Pretest</a>}
+                      <Link to={`/sesi/${next.id}`} className="btn sm ghost-light">Detail</Link>
                     </div>
-                  </div>
+                  </>
                 );
-              })() : <p className="muted">Belum ada sesi terjadwal. <Link to="/booking">Booking sekarang</Link>.</p>}
-              {upcoming.length > 1 && (
-                <div className="list" style={{ marginTop: 12 }}>
-                  {upcoming.filter((x) => x.id !== next?.id).slice(0, 3).map((x) => <SessionItem key={x.id} s={x} data={data} me={me} />)}
-                </div>
-              )}
+              })() : <><h2>Belum ada sesi</h2><p>Pilih jam dari mentor mata kuliahmu.</p><div><Link className="btn primary sm" to="/booking">Booking sekarang</Link></div></>}
+              {upcoming.length > 1 && <Link to="/sesi" className="sess-more">{upcoming.length - 1} sesi lain terjadwal →</Link>}
             </div>
-            <AdminContact settings={s} />
+            <div className="card stack sm">
+              <div className="h-card">Pembayaran</div>
+              {holds.length === 0 ? <p className="small muted">Semua pembayaran beres.</p> : holds.map((h) => {
+                const sess = data.sessions.find((x) => x.id === h.session_id)!;
+                const c = data.courses.find((x) => x.id === sess.course_id);
+                return (
+                  <Link key={h.session_id} to={`/sesi/${sess.id}`} className="bill">
+                    <span><b>{sess.code}</b> · {c?.code}<span className="tiny muted">{h.proof_path ? 'Bukti sedang dicek admin' : `Upload bukti sebelum ${h.hold_expires_at ? timeOf(h.hold_expires_at) + ' WIB' : 'batas waktu'}`}</span></span>
+                    <span className={`pill ${h.proof_path ? 'info' : 'warn'}`}>{h.proof_path ? 'Dicek' : 'Bayar'}</span>
+                  </Link>
+                );
+              })}
+              <AdminContact settings={s} compact />
+            </div>
           </div>
           <section className="stack sm" aria-labelledby="kelasku">
             <div className="row between"><h2 id="kelasku" className="h-section">Kelasku</h2><Link to="/kelas" className="small">Semua kelas</Link></div>

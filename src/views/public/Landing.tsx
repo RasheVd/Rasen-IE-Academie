@@ -118,8 +118,11 @@ export function Landing() {
   // Di layar lebar semua semester terbuka; di HP tertutup supaya halaman tidak terlalu panjang.
   const [wide] = useState(() => typeof window === 'undefined' || window.innerWidth > 700);
 
+  // Intro hanya sekali per sesi browser.
+  const [intro] = useState(() => { try { if (sessionStorage.getItem('ie.intro')) return false; sessionStorage.setItem('ie.intro', '1'); return true; } catch { return false; } });
   return (
-    <div className="lp">
+    <div className={`lp ${intro ? 'intro' : ''}`}>
+      {intro && <div className="lp-curtain" aria-hidden="true"><b>IE<span>.</span>Academie</b><i /></div>}
       <a href="#isi" className="sr-only">Lewati ke isi</a>
       <header className="lp-nav">
         <Link to="/" className="lp-brand"><Logo /> <span>IE<b>.</b>Academie</span></Link>

@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import { Shell } from '../../components/Shell';
 import { Icon, type IconName } from '../../components/Icon';
 import { GoogleBanner } from '../../components/google';
-import { SessionItem, Stat } from '../../components/bits';
+import { SessionItem, Stat, DashHero } from '../../components/bits';
 import { Empty } from '../../components/ui';
 import { useData, useMe, useStore } from '../../store';
 import { useNow, useTitle } from '../../hooks';
-import { longDate, monthKey, rupiah, toLocal } from '../../domain/time';
+import { monthKey, rupiah, toLocal } from '../../domain/time';
 
 export default function AdminHome() {
   useTitle('Beranda');
@@ -51,9 +51,7 @@ export default function AdminHome() {
   const todays = data.sessions.filter((x) => x.status !== 'cancelled' && toLocal(x.starts_at).date === today);
   return (
     <Shell title="Beranda">
-      <div className="page-head"><div><h1 className="h-page">Halo, {me.full_name.split(' ')[0]}</h1><p className="lead">{longDate(today)}</p></div>
-        <div className="row wrap"><Link className="btn" to="/kalender"><Icon name="grid" size={16} />Kalender induk</Link><Link className="btn primary" to="/peserta?undang=1"><Icon name="plus" size={16} />Undang orang</Link></div>
-      </div>
+      <DashHero name={me.full_name.split(' ')[0]} sub="Ruang admin. Pantau pembayaran, sesi, dan kesehatan data." action={<><Link className="btn primary" to="/peserta?undang=1"><Icon name="plus" size={16} />Undang orang</Link><Link className="btn" to="/kalender"><Icon name="grid" size={16} />Kalender induk</Link><Link className="btn" to="/data"><Icon name="shield" size={16} />Pusat data</Link></>} />
       <GoogleBanner />
       {gcal && !gcal.configured && (
         <div className="banner warn"><Icon name="alert" size={18} className="ic" /><div className="grow"><div>Google Calendar belum diatur</div><p>Website berjalan normal, tetapi belum ada yang masuk Google Calendar. Ikuti langkah "Google Calendar" di README untuk membuat OAuth client, lalu isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di Supabase.</p></div></div>

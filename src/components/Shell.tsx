@@ -114,7 +114,7 @@ export function Shell({ title, children, narrow }: { title: string; children: Re
           <div className="title grow">{title}</div>
           <Bell />
         </header>
-        <main className={`content ${narrow ? 'narrow' : ''}`} id="main">{children}</main>
+        <main key={loc.pathname} className={`content page-in ${narrow ? 'narrow' : ''}`} id="main">{children}</main>
       </div>
       <Toasts />
     </div>
