@@ -1,0 +1,50 @@
+.ie {
+  --ink:#14141a; --paper:#f3f0e9; --red:#d9142b; --white:#fff;
+  --gap:clamp(16px,2vw,28px); --pad:clamp(16px,2.5vw,32px); --shadow:4px 4px 0 var(--ink);
+  --display:Anton,Impact,'Arial Narrow',sans-serif;
+  container-type:inline-size; box-sizing:border-box; width:100%; max-width:1180px; margin:auto;
+  padding:0; display:grid; gap:var(--gap); color:var(--ink); background:transparent;
+  font:500 15px/1.55 'Plus Jakarta Sans Variable','Plus Jakarta Sans',system-ui,sans-serif; overflow-wrap:anywhere;
+}
+.ie *, .ie *::before,.ie *::after { box-sizing:border-box }
+.ie :is(h1,h2,h3,.waktu,.nilai b,.status summary b,.kursi){font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1.1;margin:0}
+.ie h1{font-size:clamp(36px,6cqw,66px)} .ie h1 em{color:var(--red);font-style:normal}
+.ie h2{font-size:clamp(25px,3.2cqw,36px)} .ie h3{font-size:clamp(23px,2.8cqw,32px)}
+.ie p{margin:6px 0}.ie small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.ie .salam,.ie .aksi,.ie .tagih div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ie .aksi{justify-content:flex-start;gap:8px}
+.ie button{background:white;color:var(--ink);border:2px solid var(--ink);min-height:44px;padding:8px 13px;font:inherit;font-weight:800;cursor:pointer;transition:transform 140ms}
+.ie .gelap{background:var(--ink);color:white}.ie .merah{background:var(--red);color:white;border-color:white}
+.ie :focus-visible{outline:3px solid white;box-shadow:0 0 0 6px var(--ink);outline-offset:0}
+.ie .utama,.ie .grafik{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.ie .poster{position:relative;isolation:isolate;background:var(--ink);color:white;padding:var(--pad);border-bottom:6px solid var(--red)}
+.ie .poster:after{content:'';position:absolute;inset:100% 0 auto;height:7px;background:var(--red);clip-path:polygon(0 0,100% 0,84% 45%,66% 30%,38% 100%,39% 58%,0 80%)}
+.ie .poster h2{font-size:clamp(36px,5.8cqw,72px);max-width:14ch;margin:14px 0 4px}
+.ie .pita{display:inline-block;background:white;color:var(--ink);padding:4px 18px 4px 9px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+.ie .isi{position:relative;max-width:76%}.ie .waktu{font-size:clamp(26px,3.6cqw,42px);margin-top:16px}.ie .waktu small{display:inline;font:700 12px 'Plus Jakarta Sans Variable',sans-serif}
+.ie .kursi{font-size:28px}.ie .poster .aksi{margin-top:16px}
+.ie .cetak{position:absolute;z-index:-1;right:0;inset-block:0;width:25%;overflow:hidden;clip-path:polygon(54% 0,100% 0,100% 100%,0 100%);background:radial-gradient(var(--ink) 1px,transparent 1.4px) 0 0/6px 6px,var(--red)}
+.ie .cetak i{position:absolute;width:68%;aspect-ratio:1;right:-12%;top:15%;transform:rotate(-26deg) skew(8deg);border:6px double white;background:repeating-linear-gradient(90deg,var(--ink) 0 8px,#61616b 8px 10px);box-shadow:-9px 10px var(--ink)}
+.ie .cetak i:nth-child(2){top:43%;right:20%}.ie .cetak i:nth-child(3){top:70%}
+.ie .struk{padding:20px;background:white;border-top:6px solid var(--ink);border-bottom:2px dashed var(--ink);transform:rotate(.5deg);margin:3px}
+.ie .struk h2{margin:5px 0 14px}.ie .tagih{padding:12px 0;border-top:1px dashed var(--ink)}.ie .tagih strong{display:block}.ie .tagih span{border:1px dashed;padding:3px 8px}
+.ie .garis{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ie .garis:after{content:'';flex:1;height:3px;background:var(--ink)}
+.ie .map,.ie .status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ie .map .kartu{background:white;border:2px solid var(--ink);padding:16px;box-shadow:var(--shadow);position:relative}
+.ie .map .kartu:before{content:'';position:absolute;top:-2px;right:-2px;width:26px;height:20px;background:linear-gradient(39deg,transparent 48%,var(--ink) 50%)}
+.ie .map h3{margin:10px 0}.ie .map small{padding-right:12px}
+.ie .status details{border-top:4px solid var(--ink);padding:8px 0}.ie .status details:first-child{border-color:var(--red)}
+.ie summary{cursor:pointer;font-weight:700;padding:8px 2px}.ie .status summary{display:flex;align-items:center;gap:12px;list-style:none}
+.ie .status summary b,.ie .nilai b{font-size:40px}.ie .status summary:after{content:'+';margin-left:auto}.ie .status [open]>summary:after{content:'−'}
+.ie .grafik{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.ie .graf{border-top:3px solid;background:white;padding:20px}.ie .graf h2{margin-bottom:6px}
+.ie .graf svg{display:block;width:100%;height:124px}.ie .nilai{margin-top:10px}.ie .nilai b{color:var(--red)}
+.ie .batang{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:4px;margin-top:28px;text-align:center}.ie .batang i{display:block;background:var(--ink);max-width:30px;width:80%;margin:auto}.ie .batang span{display:block;font-size:11px;border-top:1px solid;min-height:34px}
+.ie .kosong{display:flex;align-items:center;gap:16px;padding:16px 0}.ie .kosong strong{font:24px var(--display);text-transform:uppercase}.ie .kosong i{flex:0 0 32px;height:40px;transform:rotate(-8deg);background:repeating-linear-gradient(0deg,white 0 6px,var(--ink) 6px 7px);border:2px solid;box-shadow:3px 3px var(--red)}
+@media(hover:hover){.ie button:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:no-preference){.ie>*,.ie .map .kartu{animation:ie-rise 175ms backwards}.ie>:nth-child(2),.ie .map .kartu:nth-child(2){animation-delay:35ms}.ie>:nth-child(n+3),.ie .map .kartu:nth-child(3){animation-delay:75ms}}
+@keyframes ie-rise{from{opacity:0;translate:0 5px}}
+@media(prefers-reduced-motion:reduce){.ie *{transition:none!important;animation:none!important}.ie button:hover{transform:none}}
+@container(max-width:720px){.ie .utama,.ie .grafik{grid-template-columns:minmax(0,1fr)}.ie .map,.ie .status{grid-template-columns:minmax(0,1fr)}.ie .isi{max-width:83%}.ie .cetak{width:17%}.ie .struk{transform:none}.ie .salam{align-items:start}}
+
+.ie .map .kartu{display:block;color:inherit;text-decoration:none;transition:transform 140ms}
+@media(hover:hover){.ie .map .kartu:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}}

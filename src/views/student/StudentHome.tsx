@@ -1,15 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Shell } from '../../components/Shell';
-import { Icon } from '../../components/Icon';
-import { AdminContact, Banner, DashHero } from '../../components/bits';
+import { AdminContact, Banner } from '../../components/bits';
 import { Empty } from '../../components/ui';
 import { useData, useMe } from '../../store';
-import { PlaceInfo } from '../../components/place';
 import { useNow, useTitle } from '../../hooks';
-import { longDate, timeOf, toLocal, until } from '../../domain/time';
-import { MODE_LABEL } from '../../domain/types';
-import { StudentDashboard } from './Dashboard';
-import { CourseCard } from './Classroom';
+import { addDays, mondayOf, shortDate, toLocal } from '../../domain/time';
+import { recentActivity, topicProgress } from '../../domain/mastery';
+import type { Session } from '../../domain/types';
+import PosterDashboard, { type Actions } from './poster/Dashboard';
+import type { Peserta, Sesi } from './poster/data';
 
 export default function StudentHome() {
   useTitle('Dasbor');
@@ -25,10 +24,47 @@ export default function StudentHome() {
   const next = upcoming.find((x) => mySeats.find((y) => y.session_id === x.id)?.payment_status === 'paid');
   const enrolled = data.enrollments.filter((e) => e.student_id === me.id);
 
+  const nav = useNavigate();
+  const today = toLocal(now).date;
+  const placeText = (x: Session) => x.place_kind === 'diskusi' ? 'Tempat dibahas lewat WA' : x.place_kind === 'offline' ? (x.place || 'Tatap muka') : 'Online';
+  const toSesi = (x: Session): Sesi => ({
+    kode: x.code, kuliah: data.courses.find((c) => c.id === x.course_id)?.title ?? '',
+    topik: data.topics.find((t) => t.id === x.topic_id)?.title ?? 'Topik dibahas bersama mentor',
+    mulai: x.starts_at, akhir: x.ends_at, mentor: data.profiles.find((p) => p.id === x.mentor_id)?.full_name ?? 'Mentor',
+    jenis: x.mode === 'private' ? 'Private' : 'Kelas bersama', kursi: data.seats.filter((y) => y.session_id === x.id).length, tempat: placeText(x),
+  });
+  const done = data.sessions.filter((x) => x.status === 'done' && mySeats.some((y) => y.session_id === x.id));
+  const weeks = Array.from({ length: 8 }, (_, i) => mondayOf(addDays(today, -7 * (7 - i))));
+  const poster: Peserta = {
+    nama: me.full_name.split(' ')[0], tanggal: new Date(now).toISOString(),
+    sesi: next ? toSesi(next) : null,
+    tagihan: holds.map((h) => {
+      const x = data.sessions.find((y) => y.id === h.session_id)!;
+      return { kode: x.code, nama: data.courses.find((c) => c.id === x.course_id)?.title ?? '', status: h.proof_path ? 'Dicek' : 'Bayar', rupiah: x.mode === 'private' ? s.price_private : s.price_group };
+    }),
+    kelas: enrolled.filter((e) => e.status === 'active').map((e) => {
+      const c = data.courses.find((x) => x.id === e.course_id);
+      const ss = mine.filter((x) => x.course_id === e.course_id && x.status !== 'cancelled');
+      return { kode: c?.code ?? '', nama: c?.title ?? '', semester: c?.semester ?? 0, href: `/kelas/${e.course_id}`,
+        hariIni: ss.filter((x) => toLocal(x.starts_at).date === today).length,
+        materi: data.materials.filter((m) => m.course_id === e.course_id && m.status === 'approved' && (!m.student_id || m.student_id === me.id)).length };
+    }),
+    topik: topicProgress(data, me.id).filter((p) => p.last != null).map((p) => ({ nama: p.topic.title, nilai: Math.round(p.last!) })),
+    nilai: recentActivity(data, me.id, 100).filter((r) => r.seat.posttest_score != null).reverse().slice(-12).map((r) => ({ label: r.session.code, nilai: Math.round(r.seat.posttest_score!) })),
+    minggu: weeks.map((w) => ({ label: shortDate(w), nilai: done.filter((x) => { const d = toLocal(x.starts_at).date; return d >= w && d < addDays(w, 7); }).length })),
+  };
+  const sessOf = (k: Sesi) => data.sessions.find((x) => x.code === k.kode)!;
+  const aksi: Actions = {
+    booking: () => nav('/booking'),
+    kontak: () => window.open(`https://wa.me/${s.admin_whatsapp.replace(/[^0-9]/g, '')}?text=${encodeURIComponent('Halo admin IE.Academie, saya mau bertanya.')}`, '_blank', 'noopener'),
+    masuk: (k) => { const x = sessOf(k); if (x.place_kind === 'online' && /^https?:/.test(x.place)) window.open(x.place, '_blank', 'noopener'); else nav(`/sesi/${x.id}`); },
+    pretest: (k) => { const x = sessOf(k); const url = x.pretest_url || data.topics.find((t) => t.id === x.topic_id)?.pretest_url; if (url) window.open(url, '_blank', 'noopener'); else nav(`/sesi/${x.id}`); },
+    detail: (k) => nav(`/sesi/${sessOf(k).id}`),
+    bayar: (t) => nav(`/sesi/${data.sessions.find((x) => x.code === t.kode)!.id}`),
+  };
+
   return (
     <Shell title="Dasbor">
-      <DashHero name={me.full_name.split(' ')[0]} sub="Ruang belajarmu: sesi, kelas, dan nilai per topik."
-        action={enrolled.length > 0 ? <Link className="btn primary" to="/booking"><Icon name="plus" />Booking sesi</Link> : undefined} />
       {credits.length > 0 && (
         <Banner tone="ok" icon="star" title={`Kamu punya ${credits.length} kredit sesi`} action={<Link className="btn sm" to="/booking">Pakai sekarang</Link>}>
           Kredit terpakai otomatis saat kamu booking sesi berikutnya, tanpa perlu bayar lagi.
@@ -42,50 +78,7 @@ export default function StudentHome() {
           </Empty>
         </div>
       ) : (
-        <>
-          <div className="grid g-main">
-            <div className="sess-card">
-              <small className="sess-k">Sesi berikutnya</small>
-              {next ? (() => {
-                const topic = data.topics.find((t) => t.id === next.topic_id);
-                const mentor = data.profiles.find((p) => p.id === next.mentor_id);
-                const pre = next.pretest_url || topic?.pretest_url;
-                return (
-                  <>
-                    <h2>{data.courses.find((c) => c.id === next.course_id)?.title}</h2>
-                    <p>{topic ? `${topic.title} · ` : ''}{longDate(toLocal(next.starts_at).date)}, {timeOf(next.starts_at)}–{timeOf(next.ends_at)} WIB · {MODE_LABEL[next.mode]} · {mentor?.full_name}</p>
-                    <div className="row wrap">
-                      <span className="pill brand"><Icon name="clock" size={12} />{Date.parse(next.starts_at) <= now ? 'Sedang berlangsung' : until(next.starts_at, now)}</span>
-                      <PlaceInfo s={next} compact />
-                      {pre && <a className="btn sm ghost-light" href={pre} target="_blank" rel="noreferrer">Pretest</a>}
-                      <Link to={`/sesi/${next.id}`} className="btn sm ghost-light">Detail</Link>
-                    </div>
-                  </>
-                );
-              })() : <><h2>Belum ada sesi</h2><p>Pilih jam dari mentor mata kuliahmu.</p><div><Link className="btn primary sm" to="/booking">Booking sekarang</Link></div></>}
-              {upcoming.length > 1 && <Link to="/sesi" className="sess-more">{upcoming.length - 1} sesi lain terjadwal →</Link>}
-            </div>
-            <div className="card stack sm">
-              <div className="h-card">Pembayaran</div>
-              {holds.length === 0 ? <p className="small muted">Semua pembayaran beres.</p> : holds.map((h) => {
-                const sess = data.sessions.find((x) => x.id === h.session_id)!;
-                const c = data.courses.find((x) => x.id === sess.course_id);
-                return (
-                  <Link key={h.session_id} to={`/sesi/${sess.id}`} className="bill">
-                    <span><b>{sess.code}</b> · {c?.code}<span className="tiny muted">{h.proof_path ? 'Bukti sedang dicek admin' : `Upload bukti sebelum ${h.hold_expires_at ? timeOf(h.hold_expires_at) + ' WIB' : 'batas waktu'}`}</span></span>
-                    <span className={`pill ${h.proof_path ? 'info' : 'warn'}`}>{h.proof_path ? 'Dicek' : 'Bayar'}</span>
-                  </Link>
-                );
-              })}
-              <AdminContact settings={s} compact />
-            </div>
-          </div>
-          <section className="stack sm" aria-labelledby="kelasku">
-            <div className="row between"><h2 id="kelasku" className="h-section">Kelasku</h2><Link to="/kelas" className="small">Semua kelas</Link></div>
-            <div className="class-grid">{enrolled.filter((e) => e.status === 'active').map((e) => <CourseCard key={e.course_id} courseId={e.course_id} data={data} me={me} />)}</div>
-          </section>
-          <StudentDashboard data={data} studentId={me.id} self />
-        </>
+        <PosterDashboard data={poster} aksi={aksi} />
       )}
     </Shell>
   );
