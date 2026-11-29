@@ -1,0 +1,296 @@
+.ie {
+  width: 100%;
+  min-width: 0;
+}
+.ie :is(.utama, .grafik, .metrik, .indeks) > * {
+  min-width: 0;
+}
+.ie .tanda {
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 13px;
+  border: 1px solid currentColor;
+}
+.ie .tanda.penuh {
+  background: var(--red);
+  color: white;
+}
+.ie .tanda.cek {
+  background: #ffe28a;
+}
+.ie .tanda.info {
+  background: #d1e8ff;
+}
+.ie .nomor,
+.ie .metrik dd,
+.ie .ambang b {
+  font: clamp(28px, 4.3cqw, 48px)/1.14 var(--display);
+}
+.ie .daftar {
+  margin: 12px 0;
+}
+.ie .baris {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px dashed #aaa;
+  padding: 3px 0;
+}
+.ie .metrik {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.6fr 1fr;
+  margin: 0;
+  border-block: 2px solid;
+}
+.ie .metrik div {
+  padding: 12px;
+  border-left: 1px solid;
+}
+.ie .metrik div:first-child {
+  border: 0;
+}
+.ie .metrik dt {
+  font-weight: 700;
+  font-size: 13px;
+}
+.ie .metrik dd {
+  margin: 6px 0 0;
+  font-size: clamp(23px, 3.1cqw, 38px);
+}
+.ie .antre h2 {
+  max-width: none;
+  font-size: clamp(34px, 5cqw, 64px);
+}
+.ie .antre .tagih {
+  border-color: #bbb;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.ie .antre .tagih :is(small, strong, p) {
+  grid-column: 1;
+}
+.ie .antre .tagih .aksi {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+}
+.ie .antre .tagih p {
+  margin: 0;
+}
+.ie .balok {
+  display: grid;
+  align-items: end;
+  gap: 4px;
+  margin-top: 16px;
+  text-align: center;
+}
+.ie .balok i {
+  display: block;
+  background: var(--ink);
+  width: 68%;
+  margin: auto;
+}
+.ie .balok > div:last-child i {
+  background: var(--red);
+}
+.ie .balok span {
+  display: block;
+  border-top: 1px solid;
+  min-height: 32px;
+  font-size: 11px;
+}
+.ie .balok b {
+  font-size: 12px;
+}
+.ie .langkah,
+.ie .fase {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.ie .langkah li {
+  border-top: 4px solid var(--ink);
+  padding-top: 10px;
+}
+.ie .langkah li span {
+  color: var(--red);
+  font: 36px var(--display);
+}
+.ie .langkah h3 {
+  font-size: 25px;
+}
+.ie .alur,
+.ie .kontak {
+  background: var(--ink);
+  color: white;
+  padding: var(--pad);
+  border-bottom: 5px solid var(--red);
+}
+.ie .waktu-strip {
+  display: grid;
+  grid-template-columns: 5fr 40fr 10fr 5fr;
+  gap: 2px;
+  margin: 18px 0 8px;
+}
+.ie .waktu-strip i {
+  height: 12px;
+  background: white;
+}
+.ie .waktu-strip i:nth-child(odd) {
+  background: repeating-linear-gradient(125deg, #999 0 3px, var(--ink) 3px 6px);
+}
+.ie .waktu-strip i:last-child {
+  background: var(--red);
+}
+.ie .alur h3 {
+  margin-top: 22px;
+  font-size: 20px;
+}
+.ie .ambang,
+.ie .indeks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ie .ambang div {
+  border-top: 1px solid;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.ie .ambang b,
+.ie .ambang strong {
+  display: block;
+}
+.ie .filter {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.ie .filter label {
+  display: grid;
+  gap: 3px;
+  font-weight: 700;
+  max-width: 100%;
+}
+.ie .filter input,
+.ie .filter select {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  border: 2px solid;
+  padding: 6px;
+  background: white;
+  color: var(--ink);
+}
+.ie .indeks {
+  align-items: start;
+}
+.ie .indeks details {
+  background: white;
+  border-top: 3px solid;
+  padding: 4px 12px;
+}
+.ie .indeks summary small {
+  display: inline;
+  margin-left: 6px;
+}
+.ie .matkul {
+  display: grid;
+  grid-template-columns: 5ch 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px dotted;
+}
+.ie .tarif {
+  padding: 20px;
+  border: 2px solid;
+  background: white;
+  box-shadow: var(--shadow);
+}
+.ie .tarif .nomor {
+  color: var(--red);
+}
+.ie p.aturan {
+  margin-top: 16px;
+  max-width: 78ch;
+}
+.ie .kontak {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.ie .kontak a {
+  color: white;
+  text-underline-offset: 4px;
+}
+.ie .publik ul,
+.ie.publik ul {
+  padding-left: 22px;
+}
+@container (max-width:720px) {
+  .ie .metrik,
+  .ie .fase,
+  .ie .langkah {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ie .metrik div {
+    border: 0;
+  }
+  .ie .metrik div:nth-child(4) {
+    grid-column: span 2;
+  }
+  .ie .antre .tagih {
+    display: block;
+  }
+  .ie .antre .tagih .aksi {
+    margin-top: 8px;
+  }
+  .ie .indeks,
+  .ie .ambang {
+    grid-template-columns: 1fr;
+  }
+  .ie .ambang div {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    align-items: center;
+  }
+  .ie .ambang b {
+    grid-row: span 2;
+  }
+  .ie .ambang p {
+    margin: 0;
+  }
+  .ie .langkah h3 {
+    font-size: 22px;
+  }
+}
+.ie.demo {
+  background: var(--ink);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px var(--pad);
+}
+.ie.demo strong {
+  margin-right: auto;
+}
+.ie.demo button {
+  padding: 5px 12px;
+}
+.ie.demo [aria-pressed="true"] {
+  background: var(--red);
+  color: white;
+  border-color: white;
+}
